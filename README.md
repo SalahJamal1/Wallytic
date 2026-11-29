@@ -7,12 +7,12 @@ Wallytic is a full-stack wallet application with an AI-assisted chat interface. 
 ```mermaid
 flowchart LR
     browser["Wallet chat UI"]
-    api["POST /api/v1/chats"]
+    api["POST /api/v1/chats/"]
     auth["Validate bearer token"]
     graph["LangGraph workflow"]
     router["Intent router"]
 
-    general["General response"]
+    general["General chat node"]
     generation["Answer generation"]
     deposit["Deposit node"]
     transfer["Transfer node"]
@@ -26,17 +26,19 @@ flowchart LR
     router -->|"general chat"| general
     router -->|"deposit intent"| deposit
     router -->|"transfer intent"| transfer
-    general --> generation
+    general --> response
     deposit --> generation
     transfer --> generation
     generation --> review
-    review -->|"approved"| response
+    review -->|"useful / failed"| response
+    review -->|"not useful (retry)"| generation
     response -->|"answer / tools / checkout"| browser
 
     ollama["Ollama<br/>qwen3:1.7b"]
     wallet["Wallet services"]
 
     router -.-> ollama
+    general -.-> ollama
     generation -.-> ollama
     review -.-> ollama
     deposit --> wallet
@@ -46,6 +48,42 @@ flowchart LR
     classDef external fill:#eef2ff,stroke:#4f46e5,stroke-width:2px
     class graph,router,general,generation,deposit,transfer,review agent
     class browser,api,auth,response,ollama,wallet external
+```
+
+### LangGraph diagram
+
+Generated from [`server/graph/graph.py`](server/graph/graph.py) via `app.get_graph().draw_mermaid()`:
+
+```mermaid
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	generate(generate)
+	deposit(deposit)
+	transfer(transfer)
+	general_chat(general_chat)
+	__end__([<p>__end__</p>]):::last
+	__start__ -.-> deposit;
+	__start__ -.-> general_chat;
+	__start__ -.-> transfer;
+	deposit --> generate;
+	generate -. &nbsp;failed&nbsp; .-> __end__;
+	transfer --> generate;
+	general_chat --> __end__;
+	generate -. &nbsp;not useful&nbsp; .-> generate;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+```
+
+To regenerate the graph image (`graph.png`), run from `server/`:
+
+```bash
+uv run python -m graph.graph
 ```
 
 Main areas:
@@ -155,7 +193,7 @@ Run tests:
 
 ```bash
 cd server
-uv run pytest
+uv run python -m pytest
 ```
 
 Run formatting tools if changed code requires it:
@@ -263,7 +301,7 @@ flowchart TD
 
 5. **Use the smallest relevant validation.**
    - Frontend: `npm run lint` and `npm run build`
-   - Backend: `uv run pytest` and focused manual API checks
+   - Backend: `uv run python -m pytest` and focused manual API checks
    - Database: `uv run alembic upgrade head` for migration changes
    - Integration: `docker compose up --build` and exercise the affected flow
 
@@ -281,5 +319,5 @@ flowchart TD
 - `server/tests` currently contains a focused intent-routing test rather than a complete backend suite.
 - There is no application CI workflow in the repository at present.
 - The current frontend lint command is blocked by the installed TypeScript 7 / `typescript-eslint` incompatibility.
-- The backend test currently fails collection because `graph` is not on the pytest import path when run from `server`.
+- Run backend tests with `uv run python -m pytest` from `server` (bare `uv run pytest` fails collection because `graph` is not on the default pytest import path unless `PYTHONPATH=.` is set).
 - The production frontend build passes, with a bundle-size warning for the main JavaScript chunk.

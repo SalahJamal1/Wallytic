@@ -10,7 +10,14 @@ from graph.state import GraphState
 
 workflow = StateGraph(GraphState)
 
-workflow.set_conditional_entry_point(router_node)
+workflow.set_conditional_entry_point(
+    router_node,
+    {
+        DEPOSIT: DEPOSIT,
+        TRANSFER: TRANSFER,
+        GENERAL_CHAT: GENERAL_CHAT,
+    },
+)
 
 workflow.add_node(GENERATE, generation_node)
 
