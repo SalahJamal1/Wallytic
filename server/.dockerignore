@@ -1,0 +1,10 @@
+# Ignore everything, then allow only what the Dockerfile copies
+*
+!pyproject.toml
+!uv.lock
+!src
+!graph
+
+**/__pycache__
+**/*.pyc
+**/.env*
