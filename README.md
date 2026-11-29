@@ -4,20 +4,45 @@ Wallytic is a full-stack wallet application with an AI-assisted chat interface. 
 
 ## Architecture
 
-```text
-Browser / React client
-        |
-        | HTTP / Vite proxy
-        v
-FastAPI API + LangGraph chat workflow
-        |                |
-        |                +--> Ollama (qwen3:1.7b)
-        |
-        +--> MySQL
-        |
-        +--> Keycloak
-        |
-        +--> Stripe
+```mermaid
+flowchart LR
+    browser["Browser"]
+
+    subgraph frontend["React + Vite client"]
+        ui["Wallet screens"]
+        authUi["Authentication"]
+        apiClient["API clients"]
+        ui --> authUi
+        authUi --> apiClient
+    end
+
+    subgraph backend["FastAPI server"]
+        routes["API routes"]
+        services["Services"]
+        repositories["Repositories"]
+        chat["LangGraph chat workflow"]
+        routes --> services
+        services --> repositories
+        routes --> chat
+    end
+
+    mysql[("MySQL")]
+    keycloak["Keycloak"]
+    ollama["Ollama<br/>qwen3:1.7b"]
+    stripe["Stripe"]
+
+    browser --> frontend
+    apiClient -->|"HTTP + bearer token"| routes
+    authUi -->|"OIDC / PKCE"| keycloak
+    routes -->|"validate tokens"| keycloak
+    repositories --> mysql
+    chat --> ollama
+    services --> stripe
+
+    classDef external fill:#eef2ff,stroke:#4f46e5,stroke-width:2px
+    classDef runtime fill:#ecfeff,stroke:#0891b2,stroke-width:2px
+    class browser,mysql,keycloak,ollama,stripe external
+    class frontend,backend runtime
 ```
 
 Main areas:
@@ -186,6 +211,40 @@ Swagger/OpenAPI is available at http://localhost:8000/docs.
 ## Agent workflow
 
 Use this workflow for autonomous or paired changes:
+
+```mermaid
+flowchart TD
+    request["Understand the request"] --> trace["Trace the affected flow"]
+    trace --> inspect["Inspect nearby patterns"]
+    inspect --> edit["Make focused changes"]
+    edit --> validate["Run targeted validation"]
+    validate --> review{"Does validation pass?"}
+    review -->|"No"| diagnose["Diagnose and fix"]
+    diagnose --> validate
+    review -->|"Yes"| report["Report changes and evidence"]
+
+    subgraph frontend["Frontend path"]
+        react["React screen or hook"]
+        api["API client"]
+        react --> api
+    end
+
+    subgraph backend["Backend path"]
+        router["FastAPI route"]
+        service["Service"]
+        repository["Repository"]
+        model["Schema or SQLAlchemy model"]
+        router --> service --> repository --> model
+    end
+
+    trace -.-> frontend
+    trace -.-> backend
+
+    classDef action fill:#ecfeff,stroke:#0891b2,stroke-width:2px
+    classDef decision fill:#fff7ed,stroke:#ea580c,stroke-width:2px
+    class request,trace,inspect,edit,validate,diagnose,report,react,api,router,service,repository,model action
+    class review decision
+```
 
 1. **Read the request and identify the affected area.**
    Trace the route from `client/src` to `server/src/api/routes`, the relevant service/repository, and any SQLAlchemy or Pydantic models.
