@@ -9,7 +9,7 @@ flowchart LR
     browser["Wallet chat UI"]
     api["POST /api/v1/chats/"]
     auth["Validate bearer token"]
-    graph["LangGraph workflow"]
+    workflow["LangGraph workflow"]
     router["Intent router"]
 
     general["General chat node"]
@@ -21,8 +21,8 @@ flowchart LR
 
     browser -->|"message + bearer token"| api
     api --> auth
-    auth -->|"authenticated user"| graph
-    graph --> router
+    auth -->|"authenticated user"| workflow
+    workflow --> router
     router -->|"general chat"| general
     router -->|"deposit intent"| deposit
     router -->|"transfer intent"| transfer
@@ -46,7 +46,7 @@ flowchart LR
 
     classDef agent fill:#ecfeff,stroke:#0891b2,stroke-width:2px
     classDef external fill:#eef2ff,stroke:#4f46e5,stroke-width:2px
-    class graph,router,general,generation,deposit,transfer,review agent
+    class workflow,router,general,generation,deposit,transfer,review agent
     class browser,api,auth,response,ollama,wallet external
 ```
 
