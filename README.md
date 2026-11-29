@@ -2,47 +2,50 @@
 
 Wallytic is a full-stack wallet application with an AI-assisted chat interface. It uses React and Vite for the web client, FastAPI for the API, MySQL for persistence, Keycloak for identity, Ollama for local language-model inference, Stripe for payments, and Docker Compose for local orchestration.
 
-## Architecture
+## AI agent flow
 
 ```mermaid
 flowchart LR
-    browser["Browser"]
+    browser["Wallet chat UI"]
+    api["POST /api/v1/chats"]
+    auth["Validate bearer token"]
+    graph["LangGraph workflow"]
+    router["Intent router"]
 
-    subgraph frontend["React + Vite client"]
-        ui["Wallet screens"]
-        authUi["Authentication"]
-        apiClient["API clients"]
-        ui --> authUi
-        authUi --> apiClient
-    end
+    general["General response"]
+    generation["Answer generation"]
+    deposit["Deposit node"]
+    transfer["Transfer node"]
+    review["Hallucination check"]
+    response["Chat response"]
 
-    subgraph backend["FastAPI server"]
-        routes["API routes"]
-        services["Services"]
-        repositories["Repositories"]
-        chat["LangGraph chat workflow"]
-        routes --> services
-        services --> repositories
-        routes --> chat
-    end
+    browser -->|"message + bearer token"| api
+    api --> auth
+    auth -->|"authenticated user"| graph
+    graph --> router
+    router -->|"general chat"| general
+    router -->|"deposit intent"| deposit
+    router -->|"transfer intent"| transfer
+    general --> generation
+    deposit --> generation
+    transfer --> generation
+    generation --> review
+    review -->|"approved"| response
+    response -->|"answer / tools / checkout"| browser
 
-    mysql[("MySQL")]
-    keycloak["Keycloak"]
     ollama["Ollama<br/>qwen3:1.7b"]
-    stripe["Stripe"]
+    wallet["Wallet services"]
 
-    browser --> frontend
-    apiClient -->|"HTTP + bearer token"| routes
-    authUi -->|"OIDC / PKCE"| keycloak
-    routes -->|"validate tokens"| keycloak
-    repositories --> mysql
-    chat --> ollama
-    services --> stripe
+    router -.-> ollama
+    generation -.-> ollama
+    review -.-> ollama
+    deposit --> wallet
+    transfer --> wallet
 
+    classDef agent fill:#ecfeff,stroke:#0891b2,stroke-width:2px
     classDef external fill:#eef2ff,stroke:#4f46e5,stroke-width:2px
-    classDef runtime fill:#ecfeff,stroke:#0891b2,stroke-width:2px
-    class browser,mysql,keycloak,ollama,stripe external
-    class frontend,backend runtime
+    class graph,router,general,generation,deposit,transfer,review agent
+    class browser,api,auth,response,ollama,wallet external
 ```
 
 Main areas:
