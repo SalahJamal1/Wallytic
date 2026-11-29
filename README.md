@@ -43,11 +43,6 @@ flowchart LR
     review -.-> ollama
     deposit --> wallet
     transfer --> wallet
-
-    classDef agent fill:#ecfeff,stroke:#0891b2,stroke-width:2px
-    classDef external fill:#eef2ff,stroke:#4f46e5,stroke-width:2px
-    class workflow,router,general,generation,deposit,transfer,review agent
-    class browser,api,auth,response,ollama,wallet external
 ```
 
 ### LangGraph diagram
@@ -61,23 +56,20 @@ config:
     curve: linear
 ---
 graph TD;
-	__start__([<p>__start__</p>]):::first
-	generate(generate)
-	deposit(deposit)
-	transfer(transfer)
-	general_chat(general_chat)
-	__end__([<p>__end__</p>]):::last
-	__start__ -.-> deposit;
-	__start__ -.-> general_chat;
-	__start__ -.-> transfer;
-	deposit --> generate;
-	generate -. &nbsp;failed&nbsp; .-> __end__;
-	transfer --> generate;
-	general_chat --> __end__;
-	generate -. &nbsp;not useful&nbsp; .-> generate;
-	classDef default fill:#f2f0ff,line-height:1.2
-	classDef first fill-opacity:0
-	classDef last fill:#bfb6fc
+    __start__([<p>__start__</p>]):::first
+    generate(generate)
+    deposit(deposit)
+    transfer(transfer)
+    general_chat(general_chat)
+    __end__([<p>__end__</p>]):::last
+    __start__ -.-> deposit;
+    __start__ -.-> general_chat;
+    __start__ -.-> transfer;
+    deposit --> generate;
+    generate -. &nbsp;failed&nbsp; .-> __end__;
+    transfer --> generate;
+    general_chat --> __end__;
+    generate -. &nbsp;not useful&nbsp; .-> generate;
 ```
 
 To regenerate the graph image (`graph.png`), run from `server/`:
@@ -124,13 +116,13 @@ docker compose up --build
 
 The services and ports are:
 
-| Service | URL |
-| --- | --- |
-| Web client | http://localhost:3000 |
+| Service           | URL                        |
+| ----------------- | -------------------------- |
+| Web client        | http://localhost:3000      |
 | FastAPI / Swagger | http://localhost:8000/docs |
-| Keycloak | http://localhost:8080 |
-| MySQL | localhost:3306 |
-| Ollama | http://localhost:11434 |
+| Keycloak          | http://localhost:8080      |
+| MySQL             | localhost:3306             |
+| Ollama            | http://localhost:11434     |
 
 Demo Keycloak user:
 
@@ -230,24 +222,24 @@ Swagger/OpenAPI is available at http://localhost:8000/docs.
 
 ## Environment reference
 
-| Variable | Purpose |
-| --- | --- |
-| `MYSQL_ROOT_PASSWORD` | MySQL root password |
-| `MYSQL_DATABASE` | Wallytic application database |
-| `MYSQL_USER` / `MYSQL_PASSWORD` | Application database credentials |
-| `KEYCLOAK_DB` | Keycloak database name |
-| `KEYCLOAK_DB_USER` / `KEYCLOAK_DB_PASSWORD` | Keycloak database credentials |
-| `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD` | Keycloak bootstrap administrator |
-| `KEYCLOAK_REALM` | Realm name, normally `wallet` |
-| `KEYCLOAK_CLIENT_ID` | OIDC client name |
-| `KEYCLOAK_ADMIN_CLIENT_SECRET` | Keycloak client secret, when a confidential client is used |
-| `KEYCLOAK_URL` | Keycloak URL reachable by FastAPI |
-| `KEYCLOAK_ISSUER` | Public issuer URL used to validate tokens |
-| `DATABASE_URL` | SQLAlchemy application database URL |
-| `SERVER_URL` | SQLAlchemy URL with access to MySQL server-level operations |
-| `STRIPE_API_KEY` | Stripe server API key |
-| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret |
-| `OLLAMA_BASE_URL` | Ollama service URL |
+| Variable                                     | Purpose                                                     |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| `MYSQL_ROOT_PASSWORD`                        | MySQL root password                                         |
+| `MYSQL_DATABASE`                             | Wallytic application database                               |
+| `MYSQL_USER` / `MYSQL_PASSWORD`              | Application database credentials                            |
+| `KEYCLOAK_DB`                                | Keycloak database name                                      |
+| `KEYCLOAK_DB_USER` / `KEYCLOAK_DB_PASSWORD`  | Keycloak database credentials                               |
+| `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD` | Keycloak bootstrap administrator                            |
+| `KEYCLOAK_REALM`                             | Realm name, normally `wallet`                               |
+| `KEYCLOAK_CLIENT_ID`                         | OIDC client name                                            |
+| `KEYCLOAK_ADMIN_CLIENT_SECRET`               | Keycloak client secret, when a confidential client is used  |
+| `KEYCLOAK_URL`                               | Keycloak URL reachable by FastAPI                           |
+| `KEYCLOAK_ISSUER`                            | Public issuer URL used to validate tokens                   |
+| `DATABASE_URL`                               | SQLAlchemy application database URL                         |
+| `SERVER_URL`                                 | SQLAlchemy URL with access to MySQL server-level operations |
+| `STRIPE_API_KEY`                             | Stripe server API key                                       |
+| `STRIPE_WEBHOOK_SECRET`                      | Stripe webhook signing secret                               |
+| `OLLAMA_BASE_URL`                            | Ollama service URL                                          |
 
 ## Agent workflow
 
@@ -280,11 +272,6 @@ flowchart TD
 
     trace -.-> frontend
     trace -.-> backend
-
-    classDef action fill:#ecfeff,stroke:#0891b2,stroke-width:2px
-    classDef decision fill:#fff7ed,stroke:#ea580c,stroke-width:2px
-    class request,trace,inspect,edit,validate,diagnose,report,react,api,router,service,repository,model action
-    class review decision
 ```
 
 1. **Read the request and identify the affected area.**
